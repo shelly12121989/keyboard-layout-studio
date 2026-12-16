@@ -1,50 +1,50 @@
 <template>
   <div v-if="show" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-    <div class="bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[80vh] flex flex-col">
-      <div class="p-6 border-b border-gray-700">
-        <h2 class="text-xl font-bold text-white">{{ t('dialogs.openLayout.title') }}</h2>
+    <div class="bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-2 sm:mx-4 max-h-[85dvh] flex flex-col">
+      <div class="p-4 sm:p-6 border-b border-gray-700">
+        <h2 class="text-lg sm:text-xl font-bold text-white">{{ t('dialogs.openLayout.title') }}</h2>
       </div>
 
       <!-- タブ -->
-      <div class="flex border-b border-gray-700">
+      <div class="flex border-b border-gray-700 overflow-x-auto">
         <button
           @click="activeTab = 'local'"
           :class="[
-            'flex-1 px-4 py-3 text-sm font-medium transition-colors',
+            'flex-1 min-h-[44px] px-2 sm:px-4 py-3 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap',
             activeTab === 'local'
               ? 'text-white border-b-2 border-blue-500 bg-gray-700'
               : 'text-gray-400 hover:text-white hover:bg-gray-700'
           ]"
         >
-          <i class="fa-solid fa-hard-drive mr-2"></i>
+          <i class="fa-solid fa-hard-drive mr-1.5 sm:mr-2"></i>
           {{ t('dialogs.openLayout.tabLocal') }}
-          <span class="ml-2 px-2 py-0.5 bg-gray-600 rounded text-xs">{{ localItems.length }}</span>
+          <span class="ml-1.5 sm:ml-2 px-1.5 sm:px-2 py-0.5 bg-gray-600 rounded text-xs">{{ localItems.length }}</span>
         </button>
         <button
           @click="activeTab = 'gist'"
           :class="[
-            'flex-1 px-4 py-3 text-sm font-medium transition-colors',
+            'flex-1 min-h-[44px] px-2 sm:px-4 py-3 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap',
             activeTab === 'gist'
               ? 'text-white border-b-2 border-blue-500 bg-gray-700'
               : 'text-gray-400 hover:text-white hover:bg-gray-700'
           ]"
         >
-          <i class="fa-brands fa-github mr-2"></i>
+          <i class="fa-brands fa-github mr-1.5 sm:mr-2"></i>
           {{ t('dialogs.openLayout.tabGist') }}
-          <span v-if="isLoggedIn" class="ml-2 px-2 py-0.5 bg-gray-600 rounded text-xs">{{ gistItems.length }}</span>
+          <span v-if="isLoggedIn" class="ml-1.5 sm:ml-2 px-1.5 sm:px-2 py-0.5 bg-gray-600 rounded text-xs">{{ gistItems.length }}</span>
         </button>
         <button
           @click="activeTab = 'preset'"
           :class="[
-            'flex-1 px-4 py-3 text-sm font-medium transition-colors',
+            'flex-1 min-h-[44px] px-2 sm:px-4 py-3 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap',
             activeTab === 'preset'
               ? 'text-white border-b-2 border-blue-500 bg-gray-700'
               : 'text-gray-400 hover:text-white hover:bg-gray-700'
           ]"
         >
-          <i class="fa-solid fa-shapes mr-2"></i>
+          <i class="fa-solid fa-shapes mr-1.5 sm:mr-2"></i>
           {{ t('dialogs.openLayout.tabPreset') }}
-          <span class="ml-2 px-2 py-0.5 bg-gray-600 rounded text-xs">{{ presets.length }}</span>
+          <span class="ml-1.5 sm:ml-2 px-1.5 sm:px-2 py-0.5 bg-gray-600 rounded text-xs">{{ presets.length }}</span>
         </button>
       </div>
 

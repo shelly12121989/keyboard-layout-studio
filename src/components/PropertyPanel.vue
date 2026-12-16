@@ -134,7 +134,72 @@
     <div v-else-if="store.selectedKeyIds.length > 1" class="text-gray-400">
       <p class="text-sm mb-2">{{ t('propertyPanel.keysSelected', { count: store.selectedKeyIds.length }) }}</p>
       <p class="text-xs text-gray-500">{{ t('propertyPanel.multiSelectInfo') }}</p>
-      <p class="text-xs text-gray-500 mt-2 whitespace-pre-line">{{ t('propertyPanel.multiSelectHint') }}</p>
+      <p class="hidden md:block text-xs text-gray-500 mt-2 whitespace-pre-line">{{ t('propertyPanel.multiSelectHint') }}</p>
+
+      <!-- スマホ用：複数選択時の移動・回転・削除補助 -->
+      <div class="md:hidden mt-4 space-y-3 border-t border-gray-700 pt-3">
+        <div>
+          <div class="text-xs text-gray-300 font-semibold mb-2">{{ t('propertyPanel.quickMove') }}</div>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              @click="store.moveSelectedKeys(-moveStep, 0)"
+              :aria-label="t('canvas.moveLeft')"
+              class="min-h-[44px] min-w-[44px] bg-gray-700 hover:bg-gray-600 text-white rounded flex items-center justify-center"
+            >
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <button
+              type="button"
+              @click="store.moveSelectedKeys(0, -moveStep)"
+              :aria-label="t('canvas.moveUp')"
+              class="min-h-[44px] min-w-[44px] bg-gray-700 hover:bg-gray-600 text-white rounded flex items-center justify-center"
+            >
+              <i class="fa-solid fa-arrow-up"></i>
+            </button>
+            <button
+              type="button"
+              @click="store.moveSelectedKeys(0, moveStep)"
+              :aria-label="t('canvas.moveDown')"
+              class="min-h-[44px] min-w-[44px] bg-gray-700 hover:bg-gray-600 text-white rounded flex items-center justify-center"
+            >
+              <i class="fa-solid fa-arrow-down"></i>
+            </button>
+            <button
+              type="button"
+              @click="store.moveSelectedKeys(moveStep, 0)"
+              :aria-label="t('canvas.moveRight')"
+              class="min-h-[44px] min-w-[44px] bg-gray-700 hover:bg-gray-600 text-white rounded flex items-center justify-center"
+            >
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            @click="store.rotateSelectedKeys(-rotationStep)"
+            class="flex-1 min-h-[44px] bg-gray-700 hover:bg-gray-600 text-white rounded text-sm"
+          >
+            {{ t('propertyPanel.rotateCounterClockwise') }}
+          </button>
+          <button
+            type="button"
+            @click="store.rotateSelectedKeys(rotationStep)"
+            class="flex-1 min-h-[44px] bg-gray-700 hover:bg-gray-600 text-white rounded text-sm"
+          >
+            {{ t('propertyPanel.rotateClockwise') }}
+          </button>
+        </div>
+        <button
+          type="button"
+          @click="store.deleteSelectedKeys()"
+          class="w-full min-h-[44px] bg-red-600 hover:bg-red-700 text-white rounded text-sm font-semibold flex items-center justify-center gap-2"
+        >
+          <i class="fa-solid fa-trash"></i>
+          <span>{{ t('common.delete') }}</span>
+        </button>
+      </div>
     </div>
 
     <div v-else-if="store.selectedKey" class="space-y-4">
@@ -172,7 +237,7 @@
               @keydown.enter="handleEnterKey('x')"
               step="0.25"
               min="0"
-              class="w-full px-2 py-1 bg-gray-700 text-white rounded border border-gray-600 text-sm"
+              class="w-full px-2 py-2 md:py-1 bg-gray-700 text-white rounded border border-gray-600 text-sm"
             />
           </div>
           <div>
@@ -187,9 +252,44 @@
               @keydown.enter="handleEnterKey('y')"
               step="0.25"
               min="0"
-              class="w-full px-2 py-1 bg-gray-700 text-white rounded border border-gray-600 text-sm"
+              class="w-full px-2 py-2 md:py-1 bg-gray-700 text-white rounded border border-gray-600 text-sm"
             />
           </div>
+        </div>
+        <div class="md:hidden mt-2 flex items-center gap-1.5">
+          <button
+            type="button"
+            @click="store.moveSelectedKeys(-moveStep, 0)"
+            :aria-label="t('canvas.moveLeft')"
+            class="min-h-[44px] min-w-[44px] bg-gray-700 hover:bg-gray-600 text-white rounded flex items-center justify-center"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <button
+            type="button"
+            @click="store.moveSelectedKeys(0, -moveStep)"
+            :aria-label="t('canvas.moveUp')"
+            class="min-h-[44px] min-w-[44px] bg-gray-700 hover:bg-gray-600 text-white rounded flex items-center justify-center"
+          >
+            <i class="fa-solid fa-arrow-up"></i>
+          </button>
+          <button
+            type="button"
+            @click="store.moveSelectedKeys(0, moveStep)"
+            :aria-label="t('canvas.moveDown')"
+            class="min-h-[44px] min-w-[44px] bg-gray-700 hover:bg-gray-600 text-white rounded flex items-center justify-center"
+          >
+            <i class="fa-solid fa-arrow-down"></i>
+          </button>
+          <button
+            type="button"
+            @click="store.moveSelectedKeys(moveStep, 0)"
+            :aria-label="t('canvas.moveRight')"
+            class="min-h-[44px] min-w-[44px] bg-gray-700 hover:bg-gray-600 text-white rounded flex items-center justify-center"
+          >
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <span class="text-xs text-gray-400 ml-1">{{ moveStep }}u</span>
         </div>
       </div>
 
@@ -245,6 +345,13 @@
       <div class="property-section">
         <h3 class="text-sm font-semibold text-gray-300 mb-2">{{ t('propertyPanel.rotation') }}</h3>
         <div class="flex items-center gap-2">
+          <button
+            type="button"
+            @click="store.rotateSelectedKeys(-rotationStep)"
+            class="md:hidden min-h-[44px] min-w-[44px] px-2.5 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm"
+          >
+            {{ t('propertyPanel.rotateCounterClockwise') }}
+          </button>
           <input
             :ref="(el) => setInputRef(el, 'rotation')"
             type="number"
@@ -254,11 +361,18 @@
             @blur="validateField('rotation', $event)"
             @keydown.enter="handleEnterKey('rotation')"
             step="3"
-            class="flex-1 px-2 py-1 bg-gray-700 text-white rounded border border-gray-600 text-sm"
+            class="flex-1 min-w-0 px-2 py-2 md:py-1 bg-gray-700 text-white rounded border border-gray-600 text-sm"
           />
           <span class="text-gray-400 text-sm">{{ t('propertyPanel.degrees') }}</span>
+          <button
+            type="button"
+            @click="store.rotateSelectedKeys(rotationStep)"
+            class="md:hidden min-h-[44px] min-w-[44px] px-2.5 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm"
+          >
+            {{ t('propertyPanel.rotateClockwise') }}
+          </button>
         </div>
-        <p class="text-xs text-gray-500 mt-1 whitespace-pre-line">{{ t('propertyPanel.rotationHint') }}</p>
+        <p class="hidden md:block text-xs text-gray-500 mt-1 whitespace-pre-line">{{ t('propertyPanel.rotationHint') }}</p>
       </div>
 
       <!-- レジェンド -->
@@ -430,11 +544,11 @@
             @select="onKeycodeSelect"
             @enter="onKeycodeEnter"
             :placeholder="t('propertyPanel.keycodePlaceholder')"
-            input-class="w-full px-2 py-1 bg-gray-700 text-white rounded border border-gray-600 text-sm font-mono"
+            input-class="w-full min-h-[40px] md:min-h-0 px-2 py-1.5 md:py-1 bg-gray-700 text-white rounded border border-gray-600 text-sm font-mono"
           />
           <button
             @click="showKeycodeDialog = true"
-            class="px-3 py-1 bg-gray-600 hover:bg-gray-700 text-white rounded transition-colors text-sm"
+            class="min-h-[40px] min-w-[40px] md:min-h-0 md:min-w-0 px-3 py-1 bg-gray-600 hover:bg-gray-700 text-white rounded transition-colors text-sm flex items-center justify-center"
             :title="t('propertyPanel.selectKeycode')"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -445,6 +559,18 @@
         <div v-if="store.selectedKey.keycodes?.[store.currentLayer]" class="mt-1 text-xs text-gray-400">
           {{ getKeycodeLabel(store.selectedKey.keycodes[store.currentLayer]) }}
         </div>
+      </div>
+
+      <!-- スマホ用削除ボタン -->
+      <div class="md:hidden pt-1">
+        <button
+          type="button"
+          @click="store.deleteSelectedKeys()"
+          class="w-full min-h-[44px] bg-red-600 hover:bg-red-700 text-white rounded text-sm font-semibold flex items-center justify-center gap-2"
+        >
+          <i class="fa-solid fa-trash"></i>
+          <span>{{ t('common.delete') }}</span>
+        </button>
       </div>
     </div>
 
@@ -462,6 +588,7 @@ import { useI18n } from 'vue-i18n'
 import { useKeyboardStore } from '../stores/keyboard'
 import { getKeycodeLabel } from '../data/keycodes'
 import { SHAPE_PRESETS } from '../data/shape-presets'
+import { APP_CONFIG } from '../constants/app-config'
 import type { KeyShape, LegendFont } from '../types/keyboard'
 import KeycodePickerDialog from './KeycodePickerDialog.vue'
 import KeycodeSuggest from './KeycodeSuggest.vue'
@@ -487,6 +614,8 @@ const props = defineProps<{
 const store = useKeyboardStore()
 const showKeycodeDialog = ref(false)
 const keycodeSuggestRef = ref<InstanceType<typeof KeycodeSuggest> | null>(null)
+const moveStep = APP_CONFIG.MOVE_STEP
+const rotationStep = APP_CONFIG.ROTATION_STEP
 
 // 各入力欄のref（動的ref）
 const inputRefs = ref<Record<string, HTMLInputElement | null>>({})

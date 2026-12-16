@@ -15,6 +15,7 @@ export type DisplayMode = 'legend' | 'matrix'
 export type KeyboardLayoutType = 'ANSI' | 'JIS'
 export type LayoutOptionPreviewModeType = 'single' | 'compare'
 export type SidebarTabType = 'properties' | 'layoutOptions'
+export type MobilePanelTabType = 'properties' | 'keycode' | 'layer' | 'layoutOptions'
 
 export const useEditorStore = defineStore('editor', () => {
   const layoutStore = useLayoutStore()
@@ -31,6 +32,9 @@ export const useEditorStore = defineStore('editor', () => {
   const layoutOptionPreviewMode = ref<LayoutOptionPreviewModeType>('compare')
   const previewChoices = ref<Record<number, number>>({})
   const sidebarTab = ref<SidebarTabType>('properties')
+  const mobilePanelTab = ref<MobilePanelTabType>('properties')
+  const isMobilePanelOpen = ref(true)
+  const canvasResetCounter = ref(0)
 
   // Getters
   const selectedKey = computed(() => {
@@ -104,6 +108,23 @@ export const useEditorStore = defineStore('editor', () => {
 
   function setSidebarTab(tab: SidebarTabType) {
     sidebarTab.value = tab
+    mobilePanelTab.value = tab
+  }
+
+  function setMobilePanelTab(tab: MobilePanelTabType) {
+    mobilePanelTab.value = tab
+    if (tab === 'properties' || tab === 'layoutOptions') {
+      sidebarTab.value = tab
+    }
+    isMobilePanelOpen.value = true
+  }
+
+  function setMobilePanelOpen(open: boolean) {
+    isMobilePanelOpen.value = open
+  }
+
+  function toggleMobilePanelOpen() {
+    isMobilePanelOpen.value = !isMobilePanelOpen.value
   }
 
   function resetLayoutOptionView() {
@@ -204,6 +225,8 @@ export const useEditorStore = defineStore('editor', () => {
     currentLayer.value = 0
     resetLayoutOptionView()
     sidebarTab.value = 'properties'
+    mobilePanelTab.value = 'properties'
+    canvasResetCounter.value++
   }
 
   return {
@@ -219,6 +242,9 @@ export const useEditorStore = defineStore('editor', () => {
     layoutOptionPreviewMode,
     previewChoices,
     sidebarTab,
+    mobilePanelTab,
+    isMobilePanelOpen,
+    canvasResetCounter,
     layoutOptionGroups,
     visibleKeys,
     editableKeys,
@@ -230,6 +256,9 @@ export const useEditorStore = defineStore('editor', () => {
     setLayoutOptionPreview,
     setLayoutOptionPreviewMode,
     setSidebarTab,
+    setMobilePanelTab,
+    setMobilePanelOpen,
+    toggleMobilePanelOpen,
     setPreviewChoice,
     resetLayoutOptionView,
     // Getters

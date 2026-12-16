@@ -105,10 +105,10 @@ function addGroup() {
 </script>
 
 <style scoped>
-.mode { @apply flex-1 text-xs text-gray-300 py-1.5 rounded transition-colors; }
+.mode { @apply flex-1 min-h-[40px] md:min-h-0 text-xs text-gray-300 py-1.5 rounded transition-colors; }
 .submode { @apply text-[11px] whitespace-nowrap px-2 py-1 rounded-sm transition-colors; }
 .layer-row { @apply flex items-center gap-1 rounded px-1 text-sm text-gray-300; }
 .active { @apply bg-blue-950/60 ring-1 ring-blue-500/60 text-white; }
-.eye { @apply w-7 shrink-0 text-gray-400 hover:text-blue-300; }
-.field { @apply w-full px-2 py-1.5 bg-gray-700 text-white rounded border border-gray-600 text-xs; }
+.eye { @apply min-w-[36px] min-h-[36px] md:min-w-0 md:min-h-0 w-7 shrink-0 text-gray-400 hover:text-blue-300 flex items-center justify-center; }
+.field { @apply w-full px-2 py-2 md:py-1.5 bg-gray-700 text-white rounded border border-gray-600 text-xs; }
 </style>

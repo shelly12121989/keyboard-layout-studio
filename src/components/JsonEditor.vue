@@ -1,16 +1,16 @@
 <template>
-  <div class="h-full flex bg-gray-800">
+  <div class="h-full flex flex-col md:flex-row min-h-0 overflow-hidden bg-gray-800">
     <!-- 左側: JSON エディタ -->
-    <div class="flex-1 flex flex-col border-r border-gray-700">
+    <div class="flex-1 min-h-0 min-w-0 flex flex-col border-b md:border-b-0 md:border-r border-gray-700">
       <!-- ツールバー -->
-      <div class="px-4 py-3 border-b border-gray-700 flex items-center justify-between">
+      <div class="px-3 py-2 md:px-4 md:py-3 border-b border-gray-700 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span v-if="hasChanges" class="text-xs text-yellow-400">{{ t('common.unsaved') }}</span>
         </div>
         <div class="flex gap-2">
           <button
             @click="formatJson"
-            class="px-3 py-1 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm transition-colors"
+            class="min-h-[40px] md:min-h-0 px-3 py-1 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm transition-colors"
           >
             {{ t('common.format') }}
           </button>
@@ -18,7 +18,7 @@
             @click="resetToLayout"
             :disabled="!hasChanges"
             :class="[
-              'px-3 py-1 rounded text-sm transition-colors',
+              'min-h-[40px] md:min-h-0 px-3 py-1 rounded text-sm transition-colors',
               hasChanges
                 ? 'bg-orange-600 hover:bg-orange-700 text-white'
                 : 'bg-gray-700 text-gray-500 cursor-not-allowed'
@@ -31,7 +31,7 @@
             @click="applyChanges"
             :disabled="!hasChanges"
             :class="[
-              'px-3 py-1 rounded text-sm transition-colors',
+              'min-h-[40px] md:min-h-0 px-3 py-1 rounded text-sm transition-colors',
               hasChanges
                 ? 'bg-blue-600 hover:bg-blue-700 text-white'
                 : 'bg-gray-700 text-gray-500 cursor-not-allowed'
@@ -91,7 +91,7 @@
     </div>
 
     <!-- 右側: プロパティパネル -->
-    <div class="w-80 flex flex-col bg-gray-800">
+    <div class="w-full md:w-80 shrink-0 max-h-[38dvh] md:max-h-none flex flex-col bg-gray-800">
       <!-- スクロール可能なコンテンツ -->
       <div class="flex-1 overflow-auto">
         <!-- インポート -->
@@ -103,7 +103,7 @@
           <div class="px-4 pb-4">
             <button
               @click="triggerKLEImport"
-              class="w-full px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded font-medium transition-colors"
+              class="w-full min-h-[44px] md:min-h-0 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded font-medium transition-colors text-sm md:text-base"
             >
               {{ t('jsonEditor.importKLE') }}
             </button>
@@ -120,19 +120,19 @@
             <div class="space-y-3">
               <button
                 @click="handleExportQMK"
-                class="w-full px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded font-medium transition-colors"
+                class="w-full min-h-[44px] md:min-h-0 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded font-medium transition-colors text-sm md:text-base"
               >
                 {{ t('jsonEditor.exportQMK') }}
               </button>
               <button
                 @click="handleExportVial"
-                class="w-full px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded font-medium transition-colors"
+                class="w-full min-h-[44px] md:min-h-0 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded font-medium transition-colors text-sm md:text-base"
               >
                 {{ t('jsonEditor.exportVial') }}
               </button>
               <button
                 @click="handleExportKeymapC"
-                class="w-full px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded font-medium transition-colors"
+                class="w-full min-h-[44px] md:min-h-0 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded font-medium transition-colors text-sm md:text-base"
               >
                 {{ t('jsonEditor.exportKeymapC') }}
               </button>

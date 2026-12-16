@@ -23,7 +23,7 @@
           :key="item.code"
           @mousedown.prevent="selectItem(item.code)"
           :class="[
-            'px-3 py-1.5 cursor-pointer text-sm flex items-center gap-2',
+            'px-3 py-2.5 md:py-1.5 cursor-pointer text-sm flex items-center gap-2',
             index === activeIndex ? 'bg-blue-600 text-white' : 'text-gray-200 hover:bg-gray-700'
           ]"
         >
@@ -70,11 +70,22 @@ watch(suggestions, () => {
 function updatePosition() {
   if (!inputEl.value) return
   const rect = inputEl.value.getBoundingClientRect()
-  floatStyle.value = {
-    bottom: `${window.innerHeight - rect.top + 2}px`,
-    left: `${rect.left}px`,
-    width: `${Math.max(rect.width, 280)}px`,
-  }
+  const maxAllowedWidth = Math.max(200, window.innerWidth - 16)
+  const width = Math.min(Math.max(rect.width, 280), maxAllowedWidth)
+  const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))
+  const placeBelow = rect.top < 200 && window.innerHeight - rect.bottom > rect.top
+
+  floatStyle.value = placeBelow
+    ? {
+        top: `${rect.bottom + 2}px`,
+        left: `${left}px`,
+        width: `${width}px`,
+      }
+    : {
+        bottom: `${window.innerHeight - rect.top + 2}px`,
+        left: `${left}px`,
+        width: `${width}px`,
+      }
 }
 
 function onInput(e: Event) {

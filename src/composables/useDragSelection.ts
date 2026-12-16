@@ -8,6 +8,16 @@ import { RENDERING } from '../constants/rendering'
 
 /** ドラッグとして成立するまでの移動量（px）。これ以下はクリックとして扱う */
 export const DRAG_ACTIVATION_THRESHOLD_PX = 4
+export const TOUCH_DRAG_ACTIVATION_THRESHOLD_PX = 10
+
+/**
+ * キャンバスのズーム・パン変換パラメータ
+ */
+export interface CanvasTransform {
+  panX: number
+  panY: number
+  zoom: number
+}
 
 /**
  * 選択矩形の型
@@ -43,8 +53,12 @@ export interface DragSelectionResult {
 /**
  * 矩形の大きさがドラッグ成立の閾値を超えたかどうか
  */
-export function exceedsDragThreshold(width: number, height: number): boolean {
-  return width > DRAG_ACTIVATION_THRESHOLD_PX || height > DRAG_ACTIVATION_THRESHOLD_PX
+export function exceedsDragThreshold(
+  width: number,
+  height: number,
+  thresholdPx: number = DRAG_ACTIVATION_THRESHOLD_PX
+): boolean {
+  return width > thresholdPx || height > thresholdPx
 }
 
 /**
@@ -88,9 +102,20 @@ export interface UseDragSelectionReturn {
   /** ドラッグ直後かどうか（クリックイベント抑制用） */
   justFinishedDrag: Ref<boolean>
   /** マウスダウンハンドラー */
-  handleMouseDown: (event: MouseEvent, marginPixels: number) => void
+  handleMouseDown: (
+    event: MouseEvent,
+    marginPixels: number,
+    transform?: CanvasTransform,
+    svgElement?: SVGSVGElement | null,
+    thresholdPx?: number
+  ) => void
   /** マウスムーブハンドラー */
-  handleMouseMove: (event: MouseEvent, marginPixels: number) => void
+  handleMouseMove: (
+    event: MouseEvent,
+    marginPixels: number,
+    transform?: CanvasTransform,
+    svgElement?: SVGSVGElement | null
+  ) => void
   /** マウスアップハンドラー - ドラッグ結果を返す */
   handleMouseUp: (keys: KeyBounds[]) => DragSelectionResult
   /** ドラッグ状態をリセット */
@@ -111,6 +136,9 @@ export function useDragSelection(): UseDragSelectionReturn {
   const dragEndY = ref(0)
   const justFinishedDrag = ref(false)
 
+  const dragThresholdPx = ref<number>(DRAG_ACTIVATION_THRESHOLD_PX)
+  const dragZoom = ref(1)
+
   // 現在の矩形（内部用。閾値判定前のものも含む）
   const currentRect = computed((): SelectionRect | null => {
     if (!isDragging.value) return null
@@ -126,7 +154,16 @@ export function useDragSelection(): UseDragSelectionReturn {
   // 選択矩形のcomputed（ドラッグとして成立した場合のみ表示する）
   const selectionRect = computed((): SelectionRect | null => {
     const rect = currentRect.value
-    if (!rect || !exceedsDragThreshold(rect.width, rect.height)) return null
+    if (
+      !rect ||
+      !exceedsDragThreshold(
+        rect.width * dragZoom.value,
+        rect.height * dragZoom.value,
+        dragThresholdPx.value
+      )
+    ) {
+      return null
+    }
 
     return rect
   })
@@ -135,14 +172,16 @@ export function useDragSelection(): UseDragSelectionReturn {
    * SVGの座標変換を行う
    *
    * キー上の要素からイベントが伝播してきた場合にも対応するため、
-   * currentTargetではなくイベント発生要素に最も近いSVG要素を使う。
+   * svgElementが未指定の場合はイベント発生要素に最も近いSVG要素を使う。
    */
   function getSVGCoordinates(
     event: MouseEvent,
-    marginPixels: number
+    marginPixels: number,
+    transform: CanvasTransform = { panX: 0, panY: 0, zoom: 1 },
+    svgElement?: SVGSVGElement | null
   ): { x: number; y: number } | null {
     const target = event.target as Element | null
-    const svg = (target?.closest?.('svg') ?? event.currentTarget) as SVGSVGElement | null
+    const svg = (svgElement ?? target?.closest?.('svg') ?? event.currentTarget) as SVGSVGElement | null
     if (!svg || typeof svg.getScreenCTM !== 'function') {
       console.warn('SVG element not available')
       return null
@@ -158,20 +197,29 @@ export function useDragSelection(): UseDragSelectionReturn {
     pt.x = event.clientX
     pt.y = event.clientY
     const svgP = pt.matrixTransform(screenCTM.inverse())
+    const zoom = transform.zoom > 0 ? transform.zoom : 1
 
     return {
-      x: svgP.x - marginPixels,
-      y: svgP.y - marginPixels
+      x: (svgP.x - transform.panX) / zoom - marginPixels,
+      y: (svgP.y - transform.panY) / zoom - marginPixels
     }
   }
 
   /**
    * ドラッグ開始
    */
-  function handleMouseDown(event: MouseEvent, marginPixels: number): void {
-    const coords = getSVGCoordinates(event, marginPixels)
+  function handleMouseDown(
+    event: MouseEvent,
+    marginPixels: number,
+    transform: CanvasTransform = { panX: 0, panY: 0, zoom: 1 },
+    svgElement?: SVGSVGElement | null,
+    thresholdPx: number = DRAG_ACTIVATION_THRESHOLD_PX
+  ): void {
+    const coords = getSVGCoordinates(event, marginPixels, transform, svgElement)
     if (!coords) return
 
+    dragThresholdPx.value = thresholdPx
+    dragZoom.value = transform.zoom > 0 ? transform.zoom : 1
     isDragging.value = true
     dragStartX.value = coords.x
     dragStartY.value = coords.y
@@ -182,12 +230,18 @@ export function useDragSelection(): UseDragSelectionReturn {
   /**
    * ドラッグ中
    */
-  function handleMouseMove(event: MouseEvent, marginPixels: number): void {
+  function handleMouseMove(
+    event: MouseEvent,
+    marginPixels: number,
+    transform: CanvasTransform = { panX: 0, panY: 0, zoom: 1 },
+    svgElement?: SVGSVGElement | null
+  ): void {
     if (!isDragging.value) return
 
-    const coords = getSVGCoordinates(event, marginPixels)
+    const coords = getSVGCoordinates(event, marginPixels, transform, svgElement)
     if (!coords) return
 
+    dragZoom.value = transform.zoom > 0 ? transform.zoom : 1
     dragEndX.value = coords.x
     dragEndY.value = coords.y
   }
@@ -202,7 +256,13 @@ export function useDragSelection(): UseDragSelectionReturn {
     }
 
     const rect = currentRect.value
-    const dragged = rect !== null && exceedsDragThreshold(rect.width, rect.height)
+    const dragged =
+      rect !== null &&
+      exceedsDragThreshold(
+        rect.width * dragZoom.value,
+        rect.height * dragZoom.value,
+        dragThresholdPx.value
+      )
     const selectedIds = dragged && rect ? computeMarqueeSelectedIds(rect, keys, keyUnit) : []
 
     isDragging.value = false

@@ -4,7 +4,7 @@
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/80"
     @click.self="$emit('close')"
   >
-    <div class="flex flex-col max-w-[95vw] max-h-[95vh]">
+    <div class="flex flex-col max-w-[95vw] max-h-[95dvh]">
       <!-- ヘッダー -->
       <div class="flex items-center justify-between bg-gray-800 px-4 py-3 rounded-t-lg">
         <span class="text-white font-medium">{{ t('dialogs.screenshot.title') }}</span>
